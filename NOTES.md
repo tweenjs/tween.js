@@ -21,6 +21,10 @@ library. User-facing docs live in `examples/` and `README.md`.
 
 ## Implementation notes
 
+- **11 — Closed interpolation overshoot** [`dev-docs/11-closed-interpolation-overshoot.md`](dev-docs/11-closed-interpolation-overshoot.md)
+  Wraps closed CatmullRom progress before choosing control points so elastic
+  easing and negative extra cycles cannot index outside the array. ✅
+
 - **01 — Timeline.update() scrub-back detection** [`dev-docs/01-timeline-update-scrub-detection.md`](dev-docs/01-timeline-update-scrub-detection.md)
   Fixes an auto-restart bug where late-offset children overwrote early children
   at the start of a restarted cycle. Introduces `_lastUpdateTime` tracking and

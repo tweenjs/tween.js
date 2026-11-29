@@ -3,6 +3,30 @@ import * as TWEEN from './Index'
 import type {EasingFunctionGroup} from './Easing'
 
 export const tests = {
+	'Closed CatmullRom interpolation wraps overshooting progress'(test: Test): void {
+		const values = [0, 10, 20, 10, -10, -20, -10, 0, 10, 0]
+		for (const progress of [-2.25, -1.25, 1.25, 2.25]) {
+			const wrapped = progress - Math.floor(progress)
+			test.equal(TWEEN.Interpolation.CatmullRom(values, progress), TWEEN.Interpolation.CatmullRom(values, wrapped))
+		}
+		test.done()
+	},
+
+	'Closed CatmullRom tween remains finite with elastic easing'(test: Test): void {
+		const object = {x: 0}
+		const tween = new TWEEN.Tween(object)
+			.to({x: [10, 20, 10, -10, -20, -10, 0, 10, 0]}, 1000)
+			.interpolation(TWEEN.Interpolation.CatmullRom)
+			.easing(TWEEN.Easing.Elastic.Out)
+			.start(0)
+		for (let time = 0; time <= 1000; time += 10) {
+			tween.update(time)
+			test.ok(Number.isFinite(object.x), `position is finite at ${time}ms`)
+		}
+		test.equal(object.x, 0)
+		test.done()
+	},
+
 	hello(test: Test): void {
 		test.ok(TWEEN !== null)
 		test.done()
