@@ -44,9 +44,9 @@ const Interpolation = {
 		const fn = Interpolation.Utils.CatmullRom
 
 		if (v[0] === v[m]) {
-			if (k < 0) {
-				i = Math.floor((f = m * (1 + k)))
-			}
+			// Closed paths repeat when easing takes progress outside [0, 1].
+			f = m * (k - Math.floor(k))
+			i = Math.floor(f)
 
 			return fn(v[(i - 1 + m) % m], v[i], v[(i + 1) % m], v[(i + 2) % m], f - i)
 		} else {
