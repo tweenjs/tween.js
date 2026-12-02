@@ -9,6 +9,7 @@ export type InterpolationFunction = (v: number[], k: number) => number
 const Interpolation = {
 	Linear: function (v: number[], k: number): number {
 		const m = v.length - 1
+		if (m === 0) return v[0]
 		const f = m * k
 		const i = Math.floor(f)
 		const fn = Interpolation.Utils.Linear
@@ -39,6 +40,7 @@ const Interpolation = {
 
 	CatmullRom: function (v: number[], k: number): number {
 		const m = v.length - 1
+		if (m === 0) return v[0]
 		let f = m * k
 		let i = Math.floor(f)
 		const fn = Interpolation.Utils.CatmullRom
