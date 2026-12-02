@@ -798,6 +798,19 @@ export const tests = {
 		test.done()
 	},
 
+	'Interpolation keeps a single value constant'(test: Test): void {
+		for (const interpolate of [
+			TWEEN.Interpolation.Linear,
+			TWEEN.Interpolation.Bezier,
+			TWEEN.Interpolation.CatmullRom,
+		]) {
+			for (const progress of [-0.5, 0, 0.5, 1, 1.5]) {
+				test.equal(interpolate([42], progress), 42)
+			}
+		}
+		test.done()
+	},
+
 	'Test TWEEN.interpolation should starts at values[0], ends at values[values.length-1].'(test: Test): void {
 		const generateArray = (): number[] => {
 			return [0, Math.PI, Math.SQRT2, Math.E]

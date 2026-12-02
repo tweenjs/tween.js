@@ -21,6 +21,8 @@ library. User-facing docs live in `examples/` and `README.md`.
 
 ## Implementation notes
 
+- [Single-value interpolation](dev-docs/12-single-value-interpolation.md) covers constant paths and overshoot.
+
 - **01 — Timeline.update() scrub-back detection** [`dev-docs/01-timeline-update-scrub-detection.md`](dev-docs/01-timeline-update-scrub-detection.md)
   Fixes an auto-restart bug where late-offset children overwrote early children
   at the start of a restarted cycle. Introduces `_lastUpdateTime` tracking and

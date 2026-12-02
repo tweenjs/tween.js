@@ -324,6 +324,8 @@ var Group = /** @class */ (function () {
 var Interpolation = {
     Linear: function (v, k) {
         var m = v.length - 1;
+        if (m === 0)
+            return v[0];
         var f = m * k;
         var i = Math.floor(f);
         var fn = Interpolation.Utils.Linear;
@@ -347,6 +349,8 @@ var Interpolation = {
     },
     CatmullRom: function (v, k) {
         var m = v.length - 1;
+        if (m === 0)
+            return v[0];
         var f = m * k;
         var i = Math.floor(f);
         var fn = Interpolation.Utils.CatmullRom;
