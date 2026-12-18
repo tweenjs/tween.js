@@ -880,7 +880,10 @@
             }
             if (this._duration === 0 || elapsedTime >= this._duration) {
                 if (this._repeat > 0) {
-                    var completeCount = Math.min(Math.trunc((elapsedTime - this._duration) / durationAndDelay) + 1, this._repeat);
+                    // With no time between cycles, advance one repeat per update.
+                    var completeCount = durationAndDelay === 0
+                        ? 1
+                        : Math.min(Math.trunc((elapsedTime - this._duration) / durationAndDelay) + 1, this._repeat);
                     if (isFinite(this._repeat)) {
                         this._repeat -= completeCount;
                     }
