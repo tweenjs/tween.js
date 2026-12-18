@@ -323,6 +323,19 @@ export const tests = {
 		test.done()
 	},
 
+	'Repeating a zero-duration tween at its start time keeps every cycle'(test: Test): void {
+		const obj = {x: 0}
+		const tween = new TWEEN.Tween(obj).to({x: '+1'}, 0).repeat(2).start(0)
+
+		test.equal(tween.update(0), true)
+		test.equal(obj.x, 1)
+		test.equal(tween.update(0), true)
+		test.equal(obj.x, 2)
+		test.equal(tween.update(0), false)
+		test.equal(obj.x, 3)
+		test.done()
+	},
+
 	'Tween relative positive value, with yoyo'(test: Test): void {
 		const obj = {x: 0},
 			t = new TWEEN.Tween(obj)
