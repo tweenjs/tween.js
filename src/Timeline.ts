@@ -83,11 +83,9 @@ type TimelineEntry = {
 	// hot update() loop reads this instead of recomputing
 	// child.getTotalDuration() every frame.
 	duration: number
-	// Whether the child was ever started. Only the first start captures
-	// start values, so it must happen exactly when the playhead reaches the
-	// child (lazy start: sequential same-property tweens then chain
-	// correctly). Later re-starts never re-capture, so they may happen
-	// eagerly, e.g. when scrubbing back before the child's offset.
+	// Whether the child started during this playback. A fresh play starts
+	// each child when its offset is reached, even if one update crosses its
+	// whole duration. Tween caches its starting values separately.
 	started: boolean
 }
 
@@ -540,6 +538,7 @@ export class Timeline {
 		this._lastUpdateTime = -Infinity
 
 		for (const entry of this._entries) {
+			entry.started = false
 			if (entry.node.isPlaying()) entry.node.stop()
 		}
 
@@ -624,8 +623,8 @@ export class Timeline {
 		for (const entry of this._entries) {
 			const child = entry.node
 			if (!entry.started) {
-				// First start must wait until due; a never-started child
-				// left behind stays untouched.
+				// On a fresh play, leave future children alone and start
+				// due children even if the playhead has passed their end.
 				if (effectiveLocal < entry.offset) continue
 				child.start(entry.offset)
 				entry.started = true

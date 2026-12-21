@@ -3415,6 +3415,61 @@ export const tests = {
 		test.done()
 	},
 
+	'Timeline replay completes a child when an update crosses its end'(test: Test): void {
+		const obj = {x: 0, opacity: 1}
+		let fades = 0
+		const timeline = new TWEEN.Timeline().add(new TWEEN.Tween(obj).to({x: 100}, 1000)).add(
+			new TWEEN.Tween(obj).to({opacity: 0}, 20).onComplete(() => fades++),
+			500,
+		)
+
+		for (let run = 0; run < 2; run++) {
+			const start = run * 1000
+			obj.opacity = 1
+			timeline.start(start)
+			timeline.update(start)
+			test.equal(obj.opacity, 1)
+
+			timeline.update(start + 550)
+			test.equal(obj.opacity, 0)
+			test.equal(fades, run + 1)
+
+			timeline.update(start + 600)
+			test.equal(fades, run + 1)
+			test.equal(timeline.update(start + 1000), false)
+			test.equal(obj.x, 100)
+		}
+
+		test.done()
+	},
+
+	'Timeline replay runs a zero-duration child once at its offset'(test: Test): void {
+		const obj = {opacity: 1}
+		let actions = 0
+		const timeline = new TWEEN.Timeline().add(new TWEEN.Tween({x: 0}).to({x: 100}, 1000)).add(
+			new TWEEN.Tween(obj).to({opacity: 0}, 0).onComplete(() => actions++),
+			500,
+		)
+
+		for (let run = 0; run < 2; run++) {
+			const start = run * 1000
+			obj.opacity = 1
+			timeline.start(start)
+			timeline.update(start + 499)
+			test.equal(obj.opacity, 1)
+
+			timeline.update(start + 500)
+			test.equal(obj.opacity, 0)
+			test.equal(actions, run + 1)
+
+			timeline.update(start + 500)
+			test.equal(actions, run + 1)
+			test.equal(timeline.update(start + 1000), false)
+		}
+
+		test.done()
+	},
+
 	'Timeline sequential same-property tweens chain end-to-start values'(test: Test): void {
 		const obj = {x: 0}
 		const t1 = new TWEEN.Tween(obj).to({x: 100}, 1000)
