@@ -57,3 +57,6 @@ library. User-facing docs live in `examples/` and `README.md`.
   Removes `autoStart` and `autoStartOnUpdate` from `Tween` and `Timeline`, and
   removes `preserve` and auto-removal from `Group.update(time?)`, so `update()`
   only advances time and never implicitly starts or removes animations. ✅
+- **14 — Timeline short child replay** [`dev-docs/14-timeline-short-child-replay.md`](dev-docs/14-timeline-short-child-replay.md)
+  Reset each entry's started marker on a fresh play so short and zero-duration
+  children still run when the playhead reaches or passes their end. ✅

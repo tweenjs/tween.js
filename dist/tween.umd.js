@@ -1459,6 +1459,7 @@
             this._lastUpdateTime = -Infinity;
             for (var _i = 0, _a = this._entries; _i < _a.length; _i++) {
                 var entry = _a[_i];
+                entry.started = false;
                 if (entry.node.isPlaying())
                     entry.node.stop();
             }
@@ -1542,8 +1543,8 @@
                 var entry = _a[_i];
                 var child = entry.node;
                 if (!entry.started) {
-                    // First start must wait until due; a never-started child
-                    // left behind stays untouched.
+                    // On a fresh play, leave future children alone and start
+                    // due children even if the playhead has passed their end.
                     if (effectiveLocal < entry.offset)
                         continue;
                     child.start(entry.offset);
