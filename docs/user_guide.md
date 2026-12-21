@@ -409,7 +409,10 @@ Timeline APIs:
   - `timeline.remove(child)`
   - `timeline.removeAll()`
 - Playback and timing:
-  - `timeline.start(time?)`
+  - `timeline.start(time?)` — to loop without drift, restart with the frame
+    time you passed to `update()`: `if (!timeline.update(time)) timeline.start(time)`.
+    A restart at a later time, such as `start()` reading a newer `now()`,
+    begins at that time.
   - `timeline.update(time?)`
   - `timeline.isPlaying()`
   - `timeline.isPaused()`
