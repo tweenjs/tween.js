@@ -3441,6 +3441,51 @@ export const tests = {
 		test.done()
 	},
 
+	'Timeline restarted later than the frame that finished it begins at the restart time'(test: Test): void {
+		const obj = {x: 0}
+		let completed = 0
+		const tl = new TWEEN.Timeline().add(new TWEEN.Tween(obj).to({x: 100}, 1000)).onComplete(() => completed++)
+
+		tl.start(0)
+		test.equal(tl.update(1000), false)
+		test.equal(obj.x, 100)
+		test.equal(completed, 1)
+
+		// The user replays the animation 4 seconds later.
+		obj.x = 0
+		tl.start(5000)
+		test.equal(tl.update(5000), true)
+		test.ok(tl.isPlaying())
+		test.equal(completed, 1)
+		test.equal(obj.x, 0)
+
+		test.equal(tl.update(5500), true)
+		test.equal(obj.x, 50)
+
+		test.equal(tl.update(6000), false)
+		test.equal(obj.x, 100)
+		test.equal(completed, 2)
+
+		test.done()
+	},
+
+	'Timeline restarted in the frame that finished it snaps to the cycle boundary'(test: Test): void {
+		const obj = {x: 0}
+		const tl = new TWEEN.Timeline().add(new TWEEN.Tween(obj).to({x: 100}, 1000))
+
+		tl.start(0)
+		// The finishing frame overshoots the boundary at 1000 by 16ms, and the
+		// loop restarts the timeline with that same frame time.
+		test.equal(tl.update(1016), false)
+		tl.start(1016)
+
+		// The new cycle is anchored to 1000, so no sub-frame drift builds up.
+		tl.update(1500)
+		test.equal(obj.x, 50)
+
+		test.done()
+	},
+
 	'Timeline scrubbing back to start restores start values'(test: Test): void {
 		const obj = {x: 0, y: 0, size: 100}
 		const tl = new TWEEN.Timeline()

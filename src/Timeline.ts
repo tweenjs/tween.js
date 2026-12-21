@@ -533,9 +533,16 @@ export class Timeline {
 		this._onStartCallbackFired = false
 		// Snap to the ideal cycle boundary when restarting a finished
 		// timeline, so repeated timelines stay in sync with longer ones.
-		// Only when the caller's time is at or past the boundary;
-		// a time before the boundary means a deliberate scrub-back.
-		this._startTime = this._nextStartTime !== undefined && time >= this._nextStartTime ? this._nextStartTime : time
+		// Only when the restart is part of the frame that finished the
+		// timeline (the caller's time is between the boundary and the time
+		// of the finishing update): that is sub-frame overshoot. A time
+		// before the boundary is a deliberate scrub-back, and a time after
+		// the finishing update is a genuinely later restart, which must
+		// begin at that time instead of in the past.
+		this._startTime =
+			this._nextStartTime !== undefined && time >= this._nextStartTime && time <= this._lastUpdateTime
+				? this._nextStartTime
+				: time
 		this._nextStartTime = undefined
 		this._lastUpdateTime = -Infinity
 

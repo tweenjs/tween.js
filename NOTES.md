@@ -57,3 +57,7 @@ library. User-facing docs live in `examples/` and `README.md`.
   Removes `autoStart` and `autoStartOnUpdate` from `Tween` and `Timeline`, and
   removes `preserve` and auto-removal from `Group.update(time?)`, so `update()`
   only advances time and never implicitly starts or removes animations. ✅
+- **13 — Timeline restart at a later time** [`dev-docs/13-timeline-restart-later-start-time.md`](dev-docs/13-timeline-restart-later-start-time.md)
+  `Timeline.start(time)` snapped to the previous cycle boundary for any later
+  restart, so a replay seconds after completion finished instantly. Now it
+  snaps only within the frame that finished the timeline. ✅
