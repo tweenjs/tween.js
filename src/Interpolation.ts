@@ -28,10 +28,12 @@ const Interpolation = {
 		let b = 0
 		const n = v.length - 1
 		const pw = Math.pow
-		const bn = Interpolation.Utils.Bernstein
+		let coefficient = 1
 
 		for (let i = 0; i <= n; i++) {
-			b += pw(1 - k, n - i) * pw(k, i) * v[i] * bn(n, i)
+			// Compute successive binomial coefficients without overflowing n! at n = 171.
+			if (i > 0) coefficient = i === n ? 1 : coefficient * ((n - i + 1) / i)
+			b += pw(1 - k, n - i) * pw(k, i) * v[i] * coefficient
 		}
 
 		return b
