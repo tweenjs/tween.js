@@ -817,6 +817,14 @@ export const tests = {
 		test.done()
 	},
 
+	'Bezier interpolates more than 171 evenly spaced values'(test: Test): void {
+		const values = Array.from({length: 201}, (_, i) => i)
+		test.equal(TWEEN.Interpolation.Bezier(values, 0), 0)
+		toBeCloseTo(test, TWEEN.Interpolation.Bezier(values, 0.5), 100, 10)
+		test.equal(TWEEN.Interpolation.Bezier(values, 1), 200)
+		test.done()
+	},
+
 	'Test TWEEN.interpolation.Bezier should return a value equal to Linear if there are two values.'(test: Test): void {
 		const compareToLinear = (k: number) => {
 			const Interpolation = TWEEN.Interpolation
