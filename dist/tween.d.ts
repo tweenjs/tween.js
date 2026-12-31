@@ -792,6 +792,8 @@ declare class CurvePath<T extends Point = Point> extends Curve<T> {
     getCurveLengths(): Array<number>;
     getPoint(t: number, optionalTarget?: T): T;
     getLength(): number;
+    /** Map distance using the same child lengths that partition t in getPoint(). */
+    getUtoTmapping(u: number, distance?: number | null): number;
     updateArcLengths(): void;
     copy(source: CurvePath<T>): this;
     clone(): CurvePath<T>;

@@ -2228,6 +2228,28 @@ var CurvePath = /** @class */ (function (_super) {
     CurvePath.prototype.getLength = function () {
         return this.getCurveLengths().reduce(function (sum, len) { return sum + len; }, 0);
     };
+    /** Map distance using the same child lengths that partition t in getPoint(). */
+    CurvePath.prototype.getUtoTmapping = function (u, distance) {
+        if (distance === void 0) { distance = null; }
+        // Sampling the path as one curve cuts across corners and can miss short children entirely.
+        var lengths = this.getCurveLengths();
+        var total = lengths.reduce(function (sum, len) { return sum + len; }, 0);
+        var target = distance !== null && distance !== void 0 ? distance : u * total;
+        if (target <= 0)
+            return 0;
+        var start = 0;
+        for (var i = 0; i < lengths.length; i++) {
+            var end = start + lengths[i];
+            if (target === end)
+                return end / total;
+            if (target < end) {
+                var localT = this.curves[i].getUtoTmapping(0, target - start);
+                return (start + localT * lengths[i]) / total;
+            }
+            start = end;
+        }
+        return 1;
+    };
     CurvePath.prototype.updateArcLengths = function () {
         this.needsUpdate = true;
         for (var _i = 0, _a = this.curves; _i < _a.length; _i++) {

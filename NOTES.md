@@ -57,3 +57,6 @@ library. User-facing docs live in `examples/` and `README.md`.
   Removes `autoStart` and `autoStartOnUpdate` from `Tween` and `Timeline`, and
   removes `preserve` and auto-removal from `Group.update(time?)`, so `update()`
   only advances time and never implicitly starts or removes animations. ✅
+- **15 — CurvePath distance mapping** [`dev-docs/15-curve-path-distance.md`](dev-docs/15-curve-path-distance.md)
+  Use child lengths for both distance lookup and path parameter ranges so that
+  corners and short curves retain their full length. ✅

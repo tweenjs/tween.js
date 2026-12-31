@@ -4000,6 +4000,31 @@ export const tests = {
 		test.done()
 	},
 
+	'CurvePath maps absolute distances and fractions using the same lengths as getLength'(test: Test): void {
+		const path = new TWEEN.CurvePath([
+			new TWEEN.LineCurve({x: 0, y: 0}, {x: 1, y: 0}),
+			new TWEEN.LineCurve({x: 1, y: 0}, {x: 1, y: 2}),
+		])
+
+		test.equal(path.getUtoTmapping(0, path.getLength()), 1)
+		test.deepEqual(path.getPointAt(1 / 3), {x: 1, y: 0})
+		test.deepEqual(path.getPoint(path.getUtoTmapping(0, 2)), {x: 1, y: 1})
+		test.done()
+	},
+
+	'CurvePath maps distance within a short nonuniform child'(test: Test): void {
+		const path = new TWEEN.CurvePath([
+			new TWEEN.LineCurve({x: 0, y: 0}, {x: 1023, y: 0}),
+			new TWEEN.QuadraticBezierCurve({x: 1023, y: 0}, {x: 1023, y: 0}, {x: 1023, y: 1}),
+		])
+
+		// The last unit follows y = t², so a quarter of its length requires local t = 0.5.
+		const point = path.getPointAt(1023.25 / 1024)
+		toBeCloseTo(test, point.x, 1023, 9)
+		toBeCloseTo(test, point.y, 0.25, 9)
+		test.done()
+	},
+
 	'Curve Tween 0->1 drives position along path (demo pattern)'(test: Test): void {
 		const curve = new TWEEN.CatmullRomCurve([
 			{x: 0, y: 0},
