@@ -4025,6 +4025,37 @@ export const tests = {
 		test.done()
 	},
 
+	'CurvePath respects a child with an exact length and a sampled mapping'(test: Test): void {
+		class QuarterCircle extends TWEEN.Curve<{x: number; y: number}> {
+			override getLength(): number {
+				return Math.PI / 2
+			}
+
+			override getPoint(t: number, target = {x: 0, y: 0}) {
+				target.x = Math.cos((t * Math.PI) / 2)
+				target.y = Math.sin((t * Math.PI) / 2)
+				return target
+			}
+
+			override clone(): QuarterCircle {
+				return new QuarterCircle().copy(this)
+			}
+		}
+
+		const arc = new QuarterCircle()
+		const path = new TWEEN.CurvePath([new TWEEN.LineCurve({x: 0, y: 0}, arc.getPoint(0)), arc])
+		// Just inside the arc's endpoint, beyond the sum of its 200 sampled chords.
+		const distance = 1 + 0.999999 * arc.getLength()
+		const u = distance / path.getLength()
+		const point = path.getPointAt(u)
+		const expected = arc.getPoint(0.999999)
+
+		toBeCloseTo(test, path.getUtoTmapping(0, distance), u, 12)
+		toBeCloseTo(test, point.x, expected.x, 12)
+		toBeCloseTo(test, point.y, expected.y, 12)
+		test.done()
+	},
+
 	'Curve Tween 0->1 drives position along path (demo pattern)'(test: Test): void {
 		const curve = new TWEEN.CatmullRomCurve([
 			{x: 0, y: 0},

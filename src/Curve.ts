@@ -606,7 +606,8 @@ export class CurvePath<T extends Point = Point> extends Curve<T> {
 			const end = start + lengths[i]
 			if (target === end) return end / total
 			if (target < end) {
-				const localT = this.curves[i].getUtoTmapping(0, target - start)
+				// A child may report an exact length but map distances using shorter sampled chords.
+				const localT = this.curves[i].getUtoTmapping((target - start) / lengths[i])
 				return (start + localT * lengths[i]) / total
 			}
 			start = end
