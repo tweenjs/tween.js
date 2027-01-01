@@ -427,6 +427,12 @@
      * See https://github.com/tweenjs/tween.js/graphs/contributors for the full list of contributors.
      * Thank you all, you're awesome!
      */
+    // Interpolation lists are rewritten in place during setup to include the
+    // starting value at the front (e.g. [100, 200] becomes [0, 100, 200]).
+    // Remember the original list for each rewritten one so that setting the
+    // same tween up again (startFromCurrentValues(), clone(), or reusing the
+    // target object) does not prepend another starting value every time.
+    var interpolationOriginals = new WeakMap();
     var Tween = /** @class */ (function () {
         function Tween(object, group) {
             this._isPaused = false;
@@ -550,6 +556,7 @@
             return this.start(time, true);
         };
         Tween.prototype._setupProperties = function (_object, _valuesStart, _valuesEnd, _valuesStartRepeat, overrideStartingValues) {
+            var _a;
             for (var property in _valuesEnd) {
                 var startValue = _object[property];
                 var startValueIsArray = Array.isArray(startValue);
@@ -563,14 +570,17 @@
                 // Check if an Array was provided as property value
                 if (isInterpolationList) {
                     var endValues = _valuesEnd[property];
-                    if (endValues.length === 0) {
+                    // If this list was already rewritten by an earlier setup, rebuild
+                    // it from the original values instead of prepending again.
+                    var originalValues = (_a = interpolationOriginals.get(endValues)) !== null && _a !== void 0 ? _a : endValues;
+                    if (originalValues.length === 0) {
                         continue;
                     }
                     // Handle an array of relative values.
                     // Creates a local copy of the Array with the start value at the front
                     var temp = [startValue];
-                    for (var i = 0, l = endValues.length; i < l; i += 1) {
-                        var value = this._handleRelativeValue(startValue, endValues[i]);
+                    for (var i = 0, l = originalValues.length; i < l; i += 1) {
+                        var value = this._handleRelativeValue(startValue, originalValues[i]);
                         if (isNaN(value)) {
                             isInterpolationList = false;
                             console.warn('Found invalid interpolation list. Skipping.');
@@ -579,6 +589,7 @@
                         temp.push(value);
                     }
                     if (isInterpolationList) {
+                        interpolationOriginals.set(temp, originalValues.slice());
                         _valuesEnd[property] = temp;
                     }
                 }

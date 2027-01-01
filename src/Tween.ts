@@ -17,6 +17,13 @@ import type {EasingFunction} from './Easing'
 import type {InterpolationFunction} from './Interpolation'
 import type Group from './Group'
 
+// Interpolation lists are rewritten in place during setup to include the
+// starting value at the front (e.g. [100, 200] becomes [0, 100, 200]).
+// Remember the original list for each rewritten one so that setting the
+// same tween up again (startFromCurrentValues(), clone(), or reusing the
+// target object) does not prepend another starting value every time.
+const interpolationOriginals = new WeakMap<Array<number | string>, Array<number | string>>()
+
 export class Tween<T extends UnknownProps = any> {
 	private _isPaused = false
 	private _pauseStart = 0
@@ -208,16 +215,19 @@ export class Tween<T extends UnknownProps = any> {
 			// Check if an Array was provided as property value
 			if (isInterpolationList) {
 				const endValues = _valuesEnd[property] as Array<number | string>
+				// If this list was already rewritten by an earlier setup, rebuild
+				// it from the original values instead of prepending again.
+				const originalValues = interpolationOriginals.get(endValues) ?? endValues
 
-				if (endValues.length === 0) {
+				if (originalValues.length === 0) {
 					continue
 				}
 
 				// Handle an array of relative values.
 				// Creates a local copy of the Array with the start value at the front
 				const temp = [startValue as number]
-				for (let i = 0, l = endValues.length; i < l; i += 1) {
-					const value = this._handleRelativeValue(startValue as number, endValues[i])
+				for (let i = 0, l = originalValues.length; i < l; i += 1) {
+					const value = this._handleRelativeValue(startValue as number, originalValues[i])
 					if (isNaN(value)) {
 						isInterpolationList = false
 						console.warn('Found invalid interpolation list. Skipping.')
@@ -227,6 +237,7 @@ export class Tween<T extends UnknownProps = any> {
 				}
 
 				if (isInterpolationList) {
+					interpolationOriginals.set(temp, originalValues.slice())
 					_valuesEnd[property] = temp
 				}
 			}

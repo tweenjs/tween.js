@@ -57,3 +57,8 @@ library. User-facing docs live in `examples/` and `README.md`.
   Removes `autoStart` and `autoStartOnUpdate` from `Tween` and `Timeline`, and
   removes `preserve` and auto-removal from `Group.update(time?)`, so `update()`
   only advances time and never implicitly starts or removes animations. ✅
+- **11 — Interpolation list growth on restart (#620)** [`dev-docs/11-interpolation-list-restart.md`](dev-docs/11-interpolation-list-restart.md)
+  Rewritten interpolation lists remember their original values in a `WeakMap`,
+  so repeated setup (`startFromCurrentValues()`, `clone()`, target reuse)
+  rebuilds `[start, ...waypoints]` instead of prepending another start value
+  every time. ✅
