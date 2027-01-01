@@ -593,6 +593,28 @@ export class CurvePath<T extends Point = Point> extends Curve<T> {
 		return this.getCurveLengths().reduce((sum, len) => sum + len, 0)
 	}
 
+	/** Map distance using the same child lengths that partition t in getPoint(). */
+	override getUtoTmapping(u: number, distance: number | null = null): number {
+		// Sampling the path as one curve cuts across corners and can miss short children entirely.
+		const lengths = this.getCurveLengths()
+		const total = lengths.reduce((sum, len) => sum + len, 0)
+		const target = distance ?? u * total
+		if (target <= 0) return 0
+
+		let start = 0
+		for (let i = 0; i < lengths.length; i++) {
+			const end = start + lengths[i]
+			if (target === end) return end / total
+			if (target < end) {
+				// A child may report an exact length but map distances using shorter sampled chords.
+				const localT = this.curves[i].getUtoTmapping((target - start) / lengths[i])
+				return (start + localT * lengths[i]) / total
+			}
+			start = end
+		}
+		return 1
+	}
+
 	override updateArcLengths(): void {
 		this.needsUpdate = true
 		for (const curve of this.curves) curve.updateArcLengths()

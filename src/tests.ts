@@ -4000,6 +4000,62 @@ export const tests = {
 		test.done()
 	},
 
+	'CurvePath maps absolute distances and fractions using the same lengths as getLength'(test: Test): void {
+		const path = new TWEEN.CurvePath([
+			new TWEEN.LineCurve({x: 0, y: 0}, {x: 1, y: 0}),
+			new TWEEN.LineCurve({x: 1, y: 0}, {x: 1, y: 2}),
+		])
+
+		test.equal(path.getUtoTmapping(0, path.getLength()), 1)
+		test.deepEqual(path.getPointAt(1 / 3), {x: 1, y: 0})
+		test.deepEqual(path.getPoint(path.getUtoTmapping(0, 2)), {x: 1, y: 1})
+		test.done()
+	},
+
+	'CurvePath maps distance within a short nonuniform child'(test: Test): void {
+		const path = new TWEEN.CurvePath([
+			new TWEEN.LineCurve({x: 0, y: 0}, {x: 1023, y: 0}),
+			new TWEEN.QuadraticBezierCurve({x: 1023, y: 0}, {x: 1023, y: 0}, {x: 1023, y: 1}),
+		])
+
+		// The last unit follows y = t², so a quarter of its length requires local t = 0.5.
+		const point = path.getPointAt(1023.25 / 1024)
+		toBeCloseTo(test, point.x, 1023, 9)
+		toBeCloseTo(test, point.y, 0.25, 9)
+		test.done()
+	},
+
+	'CurvePath respects a child with an exact length and a sampled mapping'(test: Test): void {
+		class QuarterCircle extends TWEEN.Curve<{x: number; y: number}> {
+			override getLength(): number {
+				return Math.PI / 2
+			}
+
+			override getPoint(t: number, target = {x: 0, y: 0}) {
+				target.x = Math.cos((t * Math.PI) / 2)
+				target.y = Math.sin((t * Math.PI) / 2)
+				return target
+			}
+
+			override clone(): QuarterCircle {
+				return new QuarterCircle().copy(this)
+			}
+		}
+
+		const arc = new QuarterCircle()
+		const path = new TWEEN.CurvePath([new TWEEN.LineCurve({x: 0, y: 0}, arc.getPoint(0)), arc])
+		// Just inside the arc's endpoint, beyond the sum of its 200 sampled chords.
+		const distance = 1 + 0.999999 * arc.getLength()
+		const u = distance / path.getLength()
+		const point = path.getPointAt(u)
+		const expected = arc.getPoint(0.999999)
+
+		toBeCloseTo(test, path.getUtoTmapping(0, distance), u, 12)
+		toBeCloseTo(test, point.x, expected.x, 12)
+		toBeCloseTo(test, point.y, expected.y, 12)
+		test.done()
+	},
+
 	'Curve Tween 0->1 drives position along path (demo pattern)'(test: Test): void {
 		const curve = new TWEEN.CatmullRomCurve([
 			{x: 0, y: 0},
