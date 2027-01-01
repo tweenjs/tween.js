@@ -1053,6 +1053,30 @@ export const tests = {
 		test.done()
 	},
 
+	'Interpolation list does not grow when restarted with startFromCurrentValues'(test: Test): void {
+		const obj = {x: 0}
+		const t = new TWEEN.Tween(obj).to({x: [100, 200]}, 1000)
+
+		t.start(0)
+		t.update(500)
+		test.equal(obj.x, 100)
+		t.update(1000)
+		test.equal(obj.x, 200)
+
+		// Each restart rebuilds [start, 100, 200]; it must not prepend
+		// another start value to the list from the previous run.
+		for (let run = 0; run < 2; run++) {
+			obj.x = 0
+			t.startFromCurrentValues(2000 + run * 2000)
+			t.update(2500 + run * 2000)
+			test.equal(obj.x, 100)
+			t.update(3000 + run * 2000)
+			test.equal(obj.x, 200)
+		}
+
+		test.done()
+	},
+
 	'Test TWEEN.Tween.onStart'(test: Test): void {
 		TWEEN.removeAll()
 
