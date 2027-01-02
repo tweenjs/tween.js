@@ -57,3 +57,6 @@ library. User-facing docs live in `examples/` and `README.md`.
   Removes `autoStart` and `autoStartOnUpdate` from `Tween` and `Timeline`, and
   removes `preserve` and auto-removal from `Group.update(time?)`, so `update()`
   only advances time and never implicitly starts or removes animations. ✅
+- **11 — Delay in cloned tweens** [`dev-docs/11-clone-delay.md`](dev-docs/11-clone-delay.md)
+  Copying the initial delay keeps the child in sync with the duration cached
+  by its timeline. ✅
