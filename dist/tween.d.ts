@@ -166,7 +166,7 @@ declare class Tween<T extends UnknownProps = any> {
     chain(...tweens: Array<Tween<any>>): this;
     /**
      * Create an independent copy of this tween: same object, end values,
-     * duration, easing, interpolation, dynamic flag, and callbacks, but no
+     * duration, delay, easing, interpolation, dynamic flag, and callbacks, but no
      * playback state. `Timeline` uses this when the same tween is added more
      * than once (e.g. `timeline.add(tween, {repeat: 3})`).
      *

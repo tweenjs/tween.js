@@ -2868,6 +2868,17 @@ export const tests = {
 
 	// Timeline tests
 
+	'A timeline clone preserves the delay of its child'(test: Test): void {
+		const obj = {x: 0}
+		const tl = new TWEEN.Timeline().add(new TWEEN.Tween(obj).to({x: 100}, 100).delay(50))
+		const copy = tl.clone()
+		test.equal(copy.getAll()[0].getTotalDuration(), 150)
+		copy.start(0)
+		copy.update(75)
+		test.equal(obj.x, 25)
+		test.done()
+	},
+
 	'Timeline is sequential by default (replaces chain)'(test: Test): void {
 		const obj1 = {x: 0}
 		const obj2 = {y: 0}

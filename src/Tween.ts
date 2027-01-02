@@ -434,7 +434,7 @@ export class Tween<T extends UnknownProps = any> {
 
 	/**
 	 * Create an independent copy of this tween: same object, end values,
-	 * duration, easing, interpolation, dynamic flag, and callbacks, but no
+	 * duration, delay, easing, interpolation, dynamic flag, and callbacks, but no
 	 * playback state. `Timeline` uses this when the same tween is added more
 	 * than once (e.g. `timeline.add(tween, {repeat: 3})`).
 	 *
@@ -447,6 +447,7 @@ export class Tween<T extends UnknownProps = any> {
 		const cloned = new Tween<T>(this._object)
 		cloned._valuesEnd = this._valuesEnd
 		cloned._duration = this._duration
+		cloned._delayTime = this._delayTime
 		cloned._isDynamic = this._isDynamic
 		cloned._reversed = this._reversed
 		cloned._easingFunction = this._easingFunction
